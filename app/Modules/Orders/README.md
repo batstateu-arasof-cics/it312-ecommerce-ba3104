@@ -25,8 +25,8 @@ Checkout, order creation from the cart, customer order history and detail, cance
 > - [x] Listeners `MarkOrderPaid` and `MarkOrderShipped`
 
 **Your work: Must items (graded)**
-- [ ] 1. Order detail page (`/orders/{order}`): items, totals, address, payment status, tracking from `ShippingServiceInterface`; owner only
-- [ ] 2. Cancel a pending order (`POST /orders/{order}/cancel`); `updateStatus()` enforces `canTransitionTo()` and fires `OrderCancelled`
+- [x] 1. Order detail page (`/orders/{order}`): items, totals, address, payment status, tracking from `ShippingServiceInterface`; owner only
+- [x] 2. Cancel a pending order (`POST /orders/{order}/cancel`); `updateStatus()` enforces `canTransitionTo()` and fires `OrderCancelled`
 - [ ] 3. Admin order list with a status dropdown that calls `updateStatus()` (`/admin/orders`)
 - [ ] 4. Re-check stock for every item before placing the order + feature tests (totals, empty cart, cancel, invalid transition)
 
@@ -39,11 +39,11 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | --- | --- | --- | --- |
 | `createFromCart` | `int $userId, array $checkout` (address_id, voucher_code, payment_method) | `Order` | Done |
 | `find` | `int $orderId` | `?Order` with items | Done |
-| `updateStatus` | `int $orderId, string $status` | `Order` | Partial (Must 2: enforce transitions, fire `OrderCancelled`) |
+| `updateStatus` | `int $orderId, string $status` | `Order` | Done (throws `InvalidArgumentException` for a change not in `Order::TRANSITIONS`; fires `OrderCancelled` on cancel) |
 | `hasPurchased` | `int $userId, int $productId` | `bool` | Done |
 
 ## Events
-- Fires: `OrderPlaced` (done), `OrderCancelled` (Must 2)
+- Fires: `OrderPlaced` (done), `OrderCancelled` (done, from `updateStatus()`)
 - Listens to: `PaymentConfirmed` → `MarkOrderPaid` (done), `OrderShipped` → `MarkOrderShipped` (done)
 
 ## Dependencies used
@@ -54,6 +54,8 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | Vouchers (unassigned) | `VoucherServiceInterface::apply` | Discount |
 | Payments team | `PaymentServiceInterface::createPayment` | Payment record / online checkout |
 | Shipping team | `ShippingServiceInterface::getShippingFee` | Shipping fee |
+| Shipping team | `ShippingServiceInterface::getTracking` | Tracking on the order detail page |
+| Payments team | `Payment` model (read only) | Payment status on the order detail page |
 
 ## Database
 | Table | Columns | Migration file |
@@ -67,12 +69,18 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | GET | `/checkout` | `CheckoutController@show` | auth |
 | POST | `/checkout` | `CheckoutController@store` | auth |
 | GET | `/orders` | `OrderController@index` | auth |
+| GET | `/orders/{order}` | `OrderController@show` (owner only, 403 for others) | auth |
+| POST | `/orders/{order}/cancel` | `OrderController@cancel` (owner only, pending orders only) | auth |
 
 ## Setup and testing
 - Manual test: add items to the cart, check out with COD, see the order in `/orders` and the stock go down on the product page
-- Automated tests:
+- Manual test: open `/orders`, click an order number, see its items, totals, address and payment status
+- Manual test: on a pending order click "Cancel order": the status becomes cancelled and the button disappears
+- Automated tests: `php artisan test tests/Feature/Orders`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-11-29 | Order detail page `/orders/{order}`, owner only (Must 1) | | Margie M. De Leon |
+| 2026-11-29 | Cancel a pending order; `updateStatus()` enforces transitions and fires `OrderCancelled` (Must 2) | | Margie M. De Leon |

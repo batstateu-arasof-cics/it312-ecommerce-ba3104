@@ -80,6 +80,15 @@
             <p>Method: <span class="uppercase">{{ $order->payment_method }}</span></p>
             <p class="capitalize">Status: {{ $payment?->status ?? 'not recorded' }}</p>
         </section>
+
+        {{-- a pending order can still be cancelled by the customer --}}
+        @if ($order->status === \App\Modules\Orders\Models\Order::PENDING)
+            <form method="POST" action="{{ route('orders.cancel', $order) }}"
+                  onsubmit="return confirm('Cancel order {{ $order->number() }}?')">
+                @csrf
+                <button class="w-full rounded border border-red-600 text-red-700 py-2 hover:bg-red-50">Cancel order</button>
+            </form>
+        @endif
     </aside>
 </div>
 @endsection

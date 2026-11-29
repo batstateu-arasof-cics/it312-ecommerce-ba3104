@@ -15,8 +15,8 @@ Route::middleware('auth')->group(function () {
     // order detail page, owner only (Must 1)
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 
-    // TODO (Orders team):
-    // Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    // customer cancels a pending order (Must 2)
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 });
 
 // TODO (Orders team): admin order management

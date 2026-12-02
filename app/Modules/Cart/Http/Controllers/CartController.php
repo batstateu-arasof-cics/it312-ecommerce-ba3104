@@ -44,7 +44,24 @@ class CartController extends Controller
         return redirect()->route('cart.index')->with('success', $product->name.' added to cart.');
     }
 
-    // TODO (Cart team): update(Request $request, CartItem $item)  - change quantity
+    public function update(Request $request, CartItem $item)
+    {
+        if ($item->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $data = $request->validate(['quantity' => ['required', 'integer', 'min:1']]);
+
+        if (! $this->catalog->isAvailable($item->product_id, $data['quantity'])) {
+            return back()->with('error', 'Updating quantity beyond available stock is not allowed.');
+        }
+
+        $item->quantity = $data['quantity'];
+        $item->save();
+
+        return redirect()->route('cart.index')->with('success', 'Cart updated.');
+    }
+
     // TODO (Cart team): remove(Request $request, CartItem $item)  - delete one item
     // Both must check that $item->user_id is the logged-in user.
 }

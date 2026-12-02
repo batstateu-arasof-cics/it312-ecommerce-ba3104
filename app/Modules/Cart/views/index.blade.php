@@ -17,8 +17,14 @@
                 <tr class="border-b">
                     <td class="p-3">{{ $item->product->name }}</td>
                     <td class="p-3">₱{{ number_format($item->product->price, 2) }}</td>
-                    {{-- TODO (Cart team): quantity input that submits to cart.update --}}
-                    <td class="p-3">{{ $item->quantity }}</td>
+                    <td class="p-3">
+                        <form method="POST" action="{{ route('cart.update', $item) }}" class="flex items-center gap-2">
+                            @csrf
+                            @method('PATCH')
+                            <input type="number" name="quantity" min="1" value="{{ $item->quantity }}" class="w-20 border rounded px-2 py-1">
+                            <button type="submit" class="text-sm underline">Update</button>
+                        </form>
+                    </td>
                     <td class="p-3 text-right">₱{{ number_format($item->lineTotal(), 2) }}</td>
                     {{-- TODO (Cart team): remove button that submits to cart.remove --}}
                     <td class="p-3"></td>

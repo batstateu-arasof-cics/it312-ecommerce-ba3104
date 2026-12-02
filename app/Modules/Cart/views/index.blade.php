@@ -26,8 +26,13 @@
                         </form>
                     </td>
                     <td class="p-3 text-right">₱{{ number_format($item->lineTotal(), 2) }}</td>
-                    {{-- TODO (Cart team): remove button that submits to cart.remove --}}
-                    <td class="p-3"></td>
+                    <td class="p-3">
+                        <form method="POST" action="{{ route('cart.remove', $item) }}" onsubmit="return confirm('Remove this item from your cart?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-sm text-red-600 underline">Remove</button>
+                        </form>
+                    </td>
                 </tr>
             @endforeach
         </tbody>

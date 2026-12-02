@@ -62,6 +62,14 @@ class CartController extends Controller
         return redirect()->route('cart.index')->with('success', 'Cart updated.');
     }
 
-    // TODO (Cart team): remove(Request $request, CartItem $item)  - delete one item
-    // Both must check that $item->user_id is the logged-in user.
+    public function remove(Request $request, CartItem $item)
+    {
+        if ($item->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $item->delete();
+
+        return redirect()->route('cart.index')->with('success', 'Item removed from cart.');
+    }
 }

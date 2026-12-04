@@ -6,6 +6,16 @@
         ->latest()
         ->get();
     $average = app(\App\Contracts\ReviewServiceInterface::class)->getAverageRating($product->id);
+
+    $currentUser = auth()->user();
+    $canReview = false;
+    if ($currentUser) {
+        $hasPurchased = app(\App\Contracts\OrderServiceInterface::class)->hasPurchased($currentUser->id, $product->id);
+        $hasReviewed = \App\Modules\Reviews\Models\Review::where('product_id', $product->id)
+            ->where('user_id', $currentUser->id)
+            ->exists();
+        $canReview = $hasPurchased && ! $hasReviewed;
+    }
 @endphp
 
 <section class="bg-white rounded shadow p-6 mt-8">
@@ -15,7 +25,50 @@
     </p>
 
     {{-- TODO (Reviews team): review form, shown only when OrderServiceInterface::hasPurchased() is true
-         and the customer has not reviewed this product yet --}}
+    and the customer has not reviewed this product yet --}}
+
+    @if (session('success'))
+        <div class="mb-4 p-3 rounded bg-green-100 text-green-800 text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="mb-4 p-3 rounded bg-red-100 text-red-800 text-sm">
+            <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @if ($canReview)
+        <form action="{{ route('reviews.store', $product) }}" method="POST" class="mb-6 space-y-3 border-t pt-4">
+            @csrf
+
+            <div>
+                <label for="rating" class="block text-sm font-medium mb-1">Rating (1–5)</label>
+                <select name="rating" id="rating" required class="border rounded px-3 py-2 text-sm">
+                    <option value="">Select rating</option>
+                    @for ($i = 5; $i >= 1; $i--)
+                        <option value="{{ $i }}" {{ (string) old('rating') === (string) $i ? 'selected' : '' }}>
+                            {{ $i }} {{ $i === 1 ? 'Star' : 'Stars' }}
+                        </option>
+                    @endfor
+                </select>
+            </div>
+
+            <div>
+                <label for="comment" class="block text-sm font-medium mb-1">Comment (optional)</label>
+                <textarea name="comment" id="comment" rows="3" maxlength="2000" class="w-full border rounded px-3 py-2 text-sm">{{ old('comment') }}</textarea>
+            </div>
+
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded text-sm">
+                Submit Review
+            </button>
+        </form>
+    @endif
 
     @foreach ($reviews as $review)
         <div class="border-t py-3">

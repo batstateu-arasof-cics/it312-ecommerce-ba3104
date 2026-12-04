@@ -13,8 +13,20 @@ class ReviewController extends Controller
 {
     public function store(Request $request, Product $product, OrderServiceInterface $orders): RedirectResponse
     {
-        if (! $orders->hasPurchased($request->user()->id, $product->id)) {
+        $userId = $request->user()->id;
+
+        if (! $orders->hasPurchased($userId, $product->id)) {
             abort(403, 'Only buyers can review this product.');
+        }
+
+        $alreadyReviewed = Review::where('product_id', $product->id)
+            ->where('user_id', $userId)
+            ->exists();
+
+        if ($alreadyReviewed) {
+            return back()->withErrors([
+                'review' => 'You have already reviewed this product.',
+            ]);
         }
 
         $validated = $request->validate([
@@ -24,7 +36,7 @@ class ReviewController extends Controller
 
         Review::create([
             'product_id' => $product->id,
-            'user_id' => $request->user()->id,
+            'user_id' => $userId,
             'rating' => $validated['rating'],
             'comment' => $validated['comment'] ?? null,
             'is_approved' => true,

@@ -8,7 +8,10 @@
     $average = app(\App\Contracts\ReviewServiceInterface::class)->getAverageRating($product->id);
 
     $currentUser = auth()->user();
+    $hasPurchased = false;
+    $hasReviewed = false;
     $canReview = false;
+
     if ($currentUser) {
         $hasPurchased = app(\App\Contracts\OrderServiceInterface::class)->hasPurchased($currentUser->id, $product->id);
         $hasReviewed = \App\Modules\Reviews\Models\Review::where('product_id', $product->id)
@@ -23,9 +26,6 @@
     <p class="text-sm text-gray-600 mb-4">
         {{ $average ? $average.' / 5 from '.$reviews->count().' review(s)' : 'No reviews yet.' }}
     </p>
-
-    {{-- TODO (Reviews team): review form, shown only when OrderServiceInterface::hasPurchased() is true
-    and the customer has not reviewed this product yet --}}
 
     @if (session('success'))
         <div class="mb-4 p-3 rounded bg-green-100 text-green-800 text-sm">
@@ -68,6 +68,14 @@
                 Submit Review
             </button>
         </form>
+    @elseif ($currentUser && $hasReviewed)
+        <p class="mb-6 border-t pt-4 text-sm text-gray-600">
+            You have already reviewed this product.
+        </p>
+    @elseif ($currentUser && ! $hasPurchased)
+        <p class="mb-6 border-t pt-4 text-sm text-gray-600">
+            Only verified buyers can review this product.
+        </p>
     @endif
 
     @foreach ($reviews as $review)

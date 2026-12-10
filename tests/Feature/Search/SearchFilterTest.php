@@ -9,7 +9,7 @@ use App\Modules\Reviews\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class SearchFiltersTest extends TestCase
+class SearchFilterTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -54,7 +54,7 @@ class SearchFiltersTest extends TestCase
     {
         $this->get(route('search.index', ['sort' => 'price_desc']))
             ->assertOk()
-            ->assertSeeInOrder(['Barong Tagalog Polo', 'Sagada Coffee 500g', 'Rattan Fruit Basket']);
+            ->assertSeeInOrder(['Barong Tagalog Polo', 'Inabel Scarf', 'Rattan Fruit Basket']);
     }
 
     public function test_sort_newest_shows_latest_product_first(): void

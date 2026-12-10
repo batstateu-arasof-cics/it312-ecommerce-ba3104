@@ -15,7 +15,10 @@ class SearchService implements SearchServiceInterface
         if ($query !== '') {
             $products->where(function ($q) use ($query) {
                 $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('description', 'like', "%{$query}%");
+                    ->orWhere('description', 'like', "%{$query}%")
+                    ->orWhereHas('category', function ($c) use ($query) {
+                        $c->where('name', 'like', "%{$query}%");
+                    });
             });
         }
 
@@ -33,12 +36,13 @@ class SearchService implements SearchServiceInterface
         }
         // TODO (Search team): min_rating filter (use ReviewServiceInterface or join reviews once Reviews team merges)
         // TODO (Search team): sort = price_asc | price_desc | newest
+        // Sorting
         match ($filters['sort'] ?? 'newest') {
-            'price_asc' => $products->orderBy('price')->orderBy('id'),
-            'price_desc' => $products->orderByDesc('price')->orderBy('id'),
-            default => $products->latest()->orderByDesc('id'),
+            'price_asc' => $products->orderBy('price', 'asc')->orderBy('id', 'asc'),
+            'price_desc' => $products->orderBy('price', 'desc')->orderBy('id', 'asc'),
+            default => $products->orderByDesc('created_at')->orderByDesc('id'),
         };
 
-        return $products->latest()->paginate($perPage)->withQueryString();
+        return $products->paginate($perPage)->withQueryString();
     }
 }

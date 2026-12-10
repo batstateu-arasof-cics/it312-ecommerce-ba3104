@@ -25,8 +25,9 @@ class SearchController extends Controller
         $validator = Validator::make($request->query(), [
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
             'min_price' => ['nullable', 'numeric', 'min:0'],
-            'max_price' => ['nullable', 'numeric', 'min:0', 'gte:min_price'],
-            'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
+            'max_price' => ['nullable', 'numeric', 'min:0',
+        Rule::when($request->filled('min_price'), ['gte:min_price']),],
+            'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc'])],
         ], [
             'category_id.exists' => 'The selected category does not exist.',
             'min_price.numeric' => 'The minimum price must be a number.',

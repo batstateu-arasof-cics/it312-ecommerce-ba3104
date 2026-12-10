@@ -43,14 +43,18 @@
 
 <p class="text-sm text-gray-500 mb-4">{{ $products->total() }} result(s){{ $query !== '' ? ' for "'.$query.'"' : '' }}</p>
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-    @foreach ($products as $product)
-        <a href="{{ route('catalog.show', $product) }}" class="bg-white rounded shadow hover:shadow-md block p-3">
-            <p class="text-xs text-gray-500">{{ $product->category->name }}</p>
-            <p class="font-medium">{{ $product->name }}</p>
-            <p class="font-bold">₱{{ number_format($product->price, 2) }}</p>
-        </a>
-    @endforeach
-</div>
+@if ($products->isEmpty())
+    <p class="text-gray-500">No products match your search and filters.</p>
+@else
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        @foreach ($products as $product)
+            <a href="{{ route('catalog.show', $product) }}" class="bg-white rounded shadow hover:shadow-md block p-3">
+                <p class="text-xs text-gray-500">{{ $product->category->name }}</p>
+                <p class="font-medium">{{ $product->name }}</p>
+                <p class="font-bold">₱{{ number_format($product->price, 2) }}</p>
+            </a>
+        @endforeach
+    </div>
+@endif
 <div class="mt-6">{{ $products->links() }}</div>
 @endsection

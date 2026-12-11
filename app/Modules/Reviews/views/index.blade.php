@@ -8,6 +8,9 @@
             <h1 class="text-2xl font-bold">Review Moderation</h1>
             <p class="text-sm text-gray-600">Hide or show customer reviews on product pages.</p>
         </div>
+        <a href="{{ route('admin.dashboard') }}" class="text-sm text-gray-600 hover:underline">
+            &larr; Back to Admin Dashboard
+        </a>
     </div>
 
     <div class="bg-white rounded shadow overflow-x-auto">

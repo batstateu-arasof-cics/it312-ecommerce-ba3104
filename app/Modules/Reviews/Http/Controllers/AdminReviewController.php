@@ -15,9 +15,9 @@ class AdminReviewController extends Controller
             ->latest()
             ->get();
 
-        return view('reviews::admin.index', [
-            'reviews' => $reviews,
-        ]);
+        return view('reviews::index', [
+        'reviews' => $reviews,
+    ]);
     }
 
     public function toggle(Review $review): RedirectResponse

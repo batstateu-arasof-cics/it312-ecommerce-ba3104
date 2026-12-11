@@ -3,7 +3,18 @@
 @section('title', 'Admin dashboard')
 
 @section('content')
-<h1 class="text-2xl font-bold mb-6">Admin dashboard</h1>
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">Admin dashboard</h1>
+
+    @if (\Illuminate\Support\Facades\Route::has('admin.reviews.index'))
+        <a
+            href="{{ route('admin.reviews.index') }}"
+            class="px-4 py-2 text-sm rounded bg-gray-900 text-white hover:bg-gray-800 font-medium"
+        >
+            Moderate Reviews
+        </a>
+    @endif
+</div>
 
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
     <div class="bg-white rounded shadow p-4">

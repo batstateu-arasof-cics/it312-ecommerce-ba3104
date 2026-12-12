@@ -9,6 +9,7 @@
             <h1 class="text-2xl font-bold">My Account</h1>
             <p class="text-sm text-gray-500">Role: <span class="font-medium capitalize">{{ $user->role }}</span></p>
         </div>
+        <a href="{{ route('addresses.index') }}" class="border rounded px-4 py-2 text-sm bg-white hover:bg-gray-50">Address Book</a>
     </div>
 
     <section class="bg-white rounded shadow p-6">

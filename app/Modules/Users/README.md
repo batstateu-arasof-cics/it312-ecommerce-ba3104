@@ -26,7 +26,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 **Your work: Must items (graded)**
 - [x] 1. Forgot password and reset password pages (table `password_reset_tokens` exists; mail goes to the log)
 - [x] 2. Profile page: edit name, email and password
-- [ ] 3. Address book: list, add, edit, delete, set one default
+- [x] 3. Address book: list, add, edit, delete, set one default
 - [ ] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
 **Your work: Stretch items (bonus, after all Musts)**
@@ -63,11 +63,15 @@ None.
 | GET/POST | `/reset-password/{token}` / `/reset-password` | `PasswordResetController@showResetForm` / `reset` | guest |
 | GET/PUT | `/account` | `ProfileController@edit` / `update` | auth |
 | PUT | `/account/password` | `ProfileController@updatePassword` | auth |
+| GET/POST | `/account/addresses` | `AddressController@index` / `store` | auth |
+| GET | `/account/addresses/create` | `AddressController@create` | auth |
+| GET/PUT/DELETE | `/account/addresses/{address}` (`edit`) | `AddressController@edit` / `update` / `destroy` | auth |
+| POST | `/account/addresses/{address}/default` | `AddressController@setDefault` | auth |
 
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
-- Automated tests: `tests/Feature/Users/PasswordResetTest.php`, `tests/Feature/Users/ProfileTest.php`
+- Automated tests: `tests/Feature/Users/PasswordResetTest.php`, `tests/Feature/Users/ProfileTest.php`, `tests/Feature/Users/AddressTest.php`
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -75,3 +79,4 @@ None.
 | | Starter code from instructor | — | Instructor |
 | 2026-12-12 | Add forgot password and reset password flow with feature tests | — | @judielsusel5 |
 | 2026-12-12 | Add profile page to edit name, email, and password with feature tests | — | @judielsusel5 |
+| 2026-12-12 | Add address book CRUD and default address selection with feature tests | — | @judielsusel5 |

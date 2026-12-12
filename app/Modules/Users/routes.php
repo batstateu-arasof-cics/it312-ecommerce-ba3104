@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Users\Http\Controllers\AddressController;
 use App\Modules\Users\Http\Controllers\AuthController;
 use App\Modules\Users\Http\Controllers\PasswordResetController;
 use App\Modules\Users\Http\Controllers\ProfileController;
@@ -24,5 +25,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [ProfileController::class, 'edit'])->name('account.edit');
     Route::put('/account', [ProfileController::class, 'update'])->name('account.update');
     Route::put('/account/password', [ProfileController::class, 'updatePassword'])->name('account.password');
-    // TODO (Users team): address routes, e.g. Route::resource('/account/addresses', AddressController::class);
+    Route::resource('/account/addresses', AddressController::class)->except(['show']);
+    Route::post('/account/addresses/{address}/default', [AddressController::class, 'setDefault'])->name('addresses.default');
 });

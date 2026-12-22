@@ -11,12 +11,15 @@ class SendOrderPlacedEmail
 
     public function handle(OrderPlaced $event): void
     {
-        $order = $event->order;
-
+        $order = $event->order->loadMissing('items');
         $this->notifications->send($order->user, 'order_placed', [
             'order_id' => $order->id,
             'order_number' => $order->number(),
-            'total' => number_format((float) $order->total, 2),
+            'items' => $order->items->map(fn ($item) => [
+                'name' => $item->product_name, 'quantity' => $item->quantity, 'unit_price' => (float) $item->unit_price,
+                'line_total' => (float) $item->unit_price * $item->quantity,
+            ])->all(),
+            'total' => (float) $order->total,
         ]);
     }
 }

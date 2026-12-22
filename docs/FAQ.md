@@ -13,6 +13,9 @@ Run `php artisan key:generate`.
 **My new route returns 404**
 Check that it is in your module's `routes.php`, then run `php artisan route:clear` and `php artisan route:list --path=<your-uri>`.
 
+**`composer install` fails because of the PHP version (XAMPP)**
+The project needs PHP 8.3 or higher, but some XAMPP versions come with PHP 8.2. Check yours with `php -v`. If it is too old, download PHP 8.3 (Thread Safe, x64 zip) from https://windows.php.net/download and extract it to `C:\php83`. Then run `set PATH=C:\php83;%PATH%` in every new Command Prompt. If `composer` still uses the old PHP, run it as `php C:\path\to\composer.phar install`.
+
 ## Git
 
 **I committed to `develop` by mistake**

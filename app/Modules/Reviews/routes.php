@@ -1,8 +1,13 @@
 <?php
 
+use App\Modules\Reviews\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 // Reviews team - Reviews & Ratings
+
+Route::middleware('auth')
+    ->post('/products/{product}/reviews', [ReviewController::class, 'store'])
+    ->name('reviews.store');
 
 // TODO (Reviews team):
 // Route::middleware('auth')->post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('reviews.store');

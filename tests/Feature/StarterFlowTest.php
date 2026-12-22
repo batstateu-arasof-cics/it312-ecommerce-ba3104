@@ -16,7 +16,14 @@ class StarterFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected $seed = true;
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (! User::where('email', 'admin@shop.test')->exists()) {
+            $this->seed();
+        }
+    }
 
     public function test_guest_can_browse_products(): void
     {

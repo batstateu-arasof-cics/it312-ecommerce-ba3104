@@ -3,6 +3,7 @@
 namespace App\Modules\Cart\Http\Controllers;
 
 use App\Contracts\CartServiceInterface;
+use App\Contracts\CatalogServiceInterface;
 use App\Http\Controllers\Controller;
 use App\Modules\Cart\Models\CartItem;
 use App\Modules\Catalog\Models\Product;
@@ -10,7 +11,10 @@ use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function __construct(private CartServiceInterface $cart) {}
+    public function __construct(
+        private CartServiceInterface $cart,
+        private CatalogServiceInterface $catalog,
+    ) {}
 
     public function index(Request $request)
     {
@@ -24,20 +28,40 @@ class CartController extends Controller
     {
         $data = $request->validate(['quantity' => ['required', 'integer', 'min:1']]);
 
-        // TODO (Cart team): reject the request when the total quantity in the cart would exceed stock.
-        // Use CatalogServiceInterface::isAvailable($product->id, $newQuantity).
-
         $item = CartItem::firstOrNew([
             'user_id' => $request->user()->id,
             'product_id' => $product->id,
         ]);
-        $item->quantity = ($item->quantity ?? 0) + $data['quantity'];
+        $newQuantity = ($item->quantity ?? 0) + $data['quantity'];
+
+        if (! $this->catalog->isAvailable($product->id, $newQuantity)) {
+            return back()->with('error', 'Adding more than the available stock is not allowed.');
+        }
+
+        $item->quantity = $newQuantity;
         $item->save();
 
         return redirect()->route('cart.index')->with('success', $product->name.' added to cart.');
     }
 
-    // TODO (Cart team): update(Request $request, CartItem $item)  - change quantity
+    public function update(Request $request, CartItem $item)
+    {
+        if ($item->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $data = $request->validate(['quantity' => ['required', 'integer', 'min:1']]);
+
+        if (! $this->catalog->isAvailable($item->product_id, $data['quantity'])) {
+            return back()->with('error', 'Updating quantity beyond available stock is not allowed.');
+        }
+
+        $item->quantity = $data['quantity'];
+        $item->save();
+
+        return redirect()->route('cart.index')->with('success', 'Cart updated.');
+    }
+
     // TODO (Cart team): remove(Request $request, CartItem $item)  - delete one item
     // Both must check that $item->user_id is the logged-in user.
 }

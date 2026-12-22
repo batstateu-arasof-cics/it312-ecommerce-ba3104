@@ -80,7 +80,7 @@ Checkout, order creation from the cart, customer order history and detail, cance
 - Manual test: open `/orders`, click an order number, see its items, totals, address and payment status
 - Manual test: on a pending order click "Cancel order": the status becomes cancelled and the button disappears
 - Manual test: log in as `admin@shop.test`, open `/admin/orders`, pick a new status in the dropdown and click Save
-- Manual test: put more of Sagada Coffee 500g (stock 3) in the cart than there is, then place the order: you go back to the cart with "Not enough stock"
+- Manual test: put 3 of Sagada Coffee 500g (stock 3) in the cart, lower its stock to 2 from `/admin/inventory` or the database, then place the order: you go back to the cart with "Not enough stock"
 - Automated tests: `php artisan test tests/Feature/Orders` (`OrderDetailTest`, `CancelOrderTest`, `AdminOrdersTest`, `CheckoutTest`)
 
 ## Changelog

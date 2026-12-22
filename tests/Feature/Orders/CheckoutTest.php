@@ -66,13 +66,15 @@ class CheckoutTest extends TestCase
         app(OrderServiceInterface::class)->createFromCart($this->customer()->id, ['payment_method' => 'cod']);
     }
 
-    /** Asking for more than the stock blocks the order, keeps the cart and leaves the stock alone. */
+    /** A cart asking for more than the stock blocks the order, keeps the cart and leaves the stock alone. */
     public function test_order_is_blocked_when_stock_ran_out(): void
     {
         $customer = $this->customer();
         $product = Product::where('name', 'Sagada Coffee 500g')->first(); // seeded with 3
 
-        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 5]);
+        // add all 3 (the Cart team refuses more than the stock), then the stock drops to 2
+        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 3]);
+        $product->update(['stock' => 2]); // someone else bought 1 meanwhile
 
         $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod'])
             ->assertRedirect(route('cart.index'))
@@ -80,7 +82,7 @@ class CheckoutTest extends TestCase
 
         $this->assertDatabaseCount('orders', 0);
         $this->assertDatabaseCount('cart_items', 1);
-        $this->assertSame(3, $product->fresh()->stock);
+        $this->assertSame(2, $product->fresh()->stock);
     }
 
     /** Stock that drops after the item went into the cart is caught at checkout. */

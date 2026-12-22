@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Modules\Catalog\Http\Controllers;
 
@@ -23,5 +23,11 @@ class ProductController extends Controller
         return view('catalog::show', compact('product'));
     }
 
-    // TODO (Catalog team): category page, e.g. category(Category $category)
+    public function category(Category $category)
+    {
+        $products = $category->products()->active()->with('category')->latest()->paginate(12);
+        $categories = Category::orderBy('name')->get();
+
+        return view('catalog::category', compact('category', 'products', 'categories'));
+    }
 }

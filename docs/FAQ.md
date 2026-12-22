@@ -7,6 +7,9 @@ Maintained by Platform team. Add a question every time a team gets stuck on some
 **`could not find driver` when migrating**
 Enable `pdo_sqlite` (or `pdo_mysql`) in `php.ini`. In XAMPP: open `php.ini`, remove the `;` before `extension=pdo_sqlite`, restart.
 
+**`Could not open input file: artisan` or "localhost refused to connect"**
+The first error means the Command Prompt is not in the project folder. Run `cd` to go to your project folder, then try again. The second one means the server is not running. Run `php artisan serve` and keep that window open while you use the site. Use a second Command Prompt for other commands.
+
 **`No application encryption key has been specified`**
 Run `php artisan key:generate`.
 

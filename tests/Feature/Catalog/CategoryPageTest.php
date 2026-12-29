@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Models\User;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,14 +11,7 @@ class CategoryPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        if (! User::where('email', 'admin@shop.test')->exists()) {
-            $this->seed();
-        }
-    }
+    protected $seed = true;
 
     public function test_guest_can_view_category_page(): void
     {

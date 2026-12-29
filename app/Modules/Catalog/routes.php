@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Modules\Catalog\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;

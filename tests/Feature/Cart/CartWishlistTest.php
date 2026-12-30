@@ -108,4 +108,25 @@ class CartWishlistTest extends TestCase
             ->assertSee('Your wishlist')
             ->assertSee($product->name);
     }
+
+    public function test_product_page_shows_wishlist_button_and_nav_link(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->makeProduct(5);
+
+        $this->actingAs($user)
+            ->get(route('catalog.show', $product))
+            ->assertOk()
+            ->assertSee('Add to wishlist')
+            ->assertSee(route('wishlist.toggle', $product))
+            ->assertSee(route('wishlist.index'));
+
+        $this->actingAs($user)
+            ->post(route('wishlist.toggle', $product));
+
+        $this->actingAs($user)
+            ->get(route('catalog.show', $product))
+            ->assertOk()
+            ->assertSee('Remove from wishlist');
+    }
 }

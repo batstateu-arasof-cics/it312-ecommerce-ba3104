@@ -1,69 +1,43 @@
 # Shipping & Tracking
 
-> [!IMPORTANT]
-> **BA 3104 · Group 9** owns this module.
-> Your group also owns **Notifications** (`app/Modules/Notifications`).
-> **Graded for your group:** Must 1–2 in this module and Must 1–2 in Notifications. Must 3–4 in both modules count as Stretch (bonus).
+> **BA 3104 · Group 9** — Shipping & Tracking module. Group 9 also owns `app/Modules/Notifications`.
 
-## Team — Group 9
-| | |
-| --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
-| Members | 4 (names are in the class tracker) |
+## Implemented
 
-## Scope
-Shipping fees by province or region, a shipment record per order (courier, tracking number, status), the admin "mark as shipped" step, and the customer tracking page.
-
-## Progress
-**Difficulty:** Medium · starter about 25% done
-
-> [!NOTE]
-> **Already done in the starter: do not rebuild these.** Read this code first; your work builds on it.
->
-> - [x] `shipping_rates` and `shipments` tables and models
-> - [x] Flat default fee (₱150) and `getTracking()`
-> - [x] `CreateShipment` listener registered on `OrderPlaced`
-
-**Your work: Must items (graded)**
-- [ ] 1. Fee lookup by province, then region, then default; seeder with at least 4 provinces
-- [ ] 2. `CreateShipment` listener body: one `preparing` shipment per order
-- [ ] 3. Admin shipments list: enter courier and tracking number, mark shipped, fire `OrderShipped`
-- [ ] 4. Customer tracking page (`/orders/{order}/tracking`), owner only + feature tests
-
-**Your work: Stretch items (bonus, after all Musts)**
-- [ ] Admin page to manage shipping rates
-- [ ] Mark delivered (status `delivered`)
-
-## Interface provided — `App\Contracts\ShippingServiceInterface`
-| Method | Parameters | Returns | Status |
-| --- | --- | --- | --- |
-| `getShippingFee` | `?Address $address` | `float` | Flat fee only |
-| `getTracking` | `int $orderId` | `?Shipment` | Done |
-
-## Events
-- Fires: `OrderShipped` (to do)
-- Listens to: `OrderPlaced` → `CreateShipment`
-
-## Dependencies used
-| Module | Interface / method | Why |
-| --- | --- | --- |
-| Users team | `Address` (province, region) | Rate lookup |
-| Orders team | `Order`, `OrderPlaced` | Shipment per order |
-
-## Database
-| Table | Columns | Migration file |
-| --- | --- | --- |
-| `shipping_rates` | province, region, fee | `database/migrations/2026_01_02_001100_create_shipping_tables.php` |
-| `shipments` | order_id (unique), courier, tracking_number, status, shipped_at, delivered_at | same file |
+- Shipping fee lookup by exact province, then region, then the ₱150 default.
+- `ShippingRateSeeder` includes Batangas, Cavite, Laguna, Rizal, Quezon, and Metro Manila plus region fallback rates.
+- `OrderPlaced` creates one `preparing` shipment per order (safe if the event is delivered twice).
+- Admin shipment page at `/admin/shipments` accepts courier and tracking number, marks the shipment shipped, and dispatches `OrderShipped`.
+- Existing Orders listener updates the order status to `shipped`; Notifications listener emails the customer.
+- Customer tracking page at `/orders/{order}/tracking`, restricted to the order owner.
+- Admin can mark a shipped parcel as delivered; the order becomes `completed`.
+- Feature tests cover rate priority, shipment creation, ownership, admin authorization, and shipping transition.
 
 ## Routes
-None yet.
 
-## Setup and testing
-- Manual test: checkout shows ₱150 shipping
-- Automated tests:
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `GET /orders/{order}/tracking` | Signed-in owner | View shipment status and tracking number |
+| `GET /admin/shipments` | Admin | List shipments and mark parcels shipped/delivered |
+| `PATCH /admin/shipments/{shipment}/ship` | Admin | Save courier/tracking and fire `OrderShipped` |
+| `PATCH /admin/shipments/{shipment}/deliver` | Admin | Mark shipment delivered and order completed |
 
-## Changelog
-| Date | Change | PR # | Author |
-| --- | --- | --- | --- |
-| | Starter code from instructor | — | Instructor |
+## Setup
+
+Run migrations and seed demo data:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+To seed rates without resetting the database:
+
+```bash
+php artisan db:seed --class=ShippingRateSeeder
+```
+
+## Tests
+
+```bash
+php artisan test --filter=ShippingFlowTest
+```

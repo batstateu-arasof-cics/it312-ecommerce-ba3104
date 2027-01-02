@@ -12,9 +12,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
 
-    // TODO (Orders team):
-    // Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    // Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    // order detail page, owner only (Must 1)
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+
+    // customer cancels a pending order (Must 2)
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 });
 
 // TODO (Orders team): admin order management

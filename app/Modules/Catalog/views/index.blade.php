@@ -8,8 +8,9 @@
         <h2 class="font-semibold mb-2">Categories</h2>
         <ul class="space-y-1 text-sm">
             @foreach ($categories as $category)
-                {{-- TODO (Catalog team): link to the category page --}}
-                <li>{{ $category->name }}</li>
+                <li>
+                    <a href="{{ route('catalog.category', $category) }}" class="hover:underline">{{ $category->name }}</a>
+                </li>
             @endforeach
         </ul>
     </aside>
@@ -23,7 +24,7 @@
                     <div class="p-3">
                         <p class="text-xs text-gray-500">{{ $product->category->name }}</p>
                         <p class="font-medium">{{ $product->name }}</p>
-                        <p class="font-bold">₱{{ number_format($product->price, 2) }}</p>
+                        <p class="font-bold">Γé▒{{ number_format($product->price, 2) }}</p>
                     </div>
                 </a>
             @empty

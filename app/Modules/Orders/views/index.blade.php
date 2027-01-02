@@ -15,8 +15,8 @@
         <tbody>
             @foreach ($orders as $order)
                 <tr class="border-b">
-                    {{-- TODO (Orders team): link to orders.show --}}
-                    <td class="p-3 font-medium">{{ $order->number() }}</td>
+                    {{-- the order number opens the detail page --}}
+                    <td class="p-3 font-medium"><a href="{{ route('orders.show', $order) }}" class="underline hover:text-gray-600">{{ $order->number() }}</a></td>
                     <td class="p-3">{{ $order->created_at->format('M d, Y') }}</td>
                     <td class="p-3 capitalize">{{ $order->status }}</td>
                     <td class="p-3 uppercase">{{ $order->payment_method }}</td>

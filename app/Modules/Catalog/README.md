@@ -24,7 +24,7 @@ Categories, product listing, product detail page, and admin product management w
 
 **Your work: Must items (graded)**
 - [ ] 1. Category page (`/categories/{slug}`) and working links in the sidebar
-- [ ] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
+- [x] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
 - [ ] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
 - [ ] 4. Admin category create, edit, delete + feature tests for the admin pages
 
@@ -62,13 +62,22 @@ Categories, product listing, product detail page, and admin product management w
 | --- | --- | --- | --- |
 | GET | `/products` | `ProductController@index` | — |
 | GET | `/products/{product:slug}` | `ProductController@show` | — |
+| GET | `/admin/products` | `AdminProductController@index` | auth, admin |
+| GET | `/admin/products/create` | `AdminProductController@create` | auth, admin |
+| POST | `/admin/products` | `AdminProductController@store` | auth, admin |
+| GET | `/admin/products/{product}/edit` | `AdminProductController@edit` | auth, admin |
+| PUT/PATCH | `/admin/products/{product}` | `AdminProductController@update` | auth, admin |
+| DELETE | `/admin/products/{product}` | `AdminProductController@destroy` | auth, admin |
+| POST | `/admin/products/{product}/restore` | `AdminProductController@restore` | auth, admin |
 
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
-- Automated tests:
+- Manual test: login as `admin@shop.test` / `password`, open `/admin/products`, create/edit/deactivate a product (price must be > 0, duplicate names get unique slugs)
+- Automated tests: `tests/Feature/Catalog/AdminCatalogTest.php`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-29 | Must 2: admin product CRUD (`/admin/products`) with validation, soft deactivate via `is_active` + feature tests | — | Group 2 |

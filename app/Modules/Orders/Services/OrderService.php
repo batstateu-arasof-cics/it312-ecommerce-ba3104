@@ -7,6 +7,7 @@ use App\Contracts\OrderServiceInterface;
 use App\Contracts\ShippingServiceInterface;
 use App\Contracts\UserServiceInterface;
 use App\Contracts\VoucherServiceInterface;
+use App\Events\OrderCancelled;
 use App\Events\OrderPlaced;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Users\Models\Address;
@@ -88,10 +89,17 @@ class OrderService implements OrderServiceInterface
 
         $order = Order::findOrFail($orderId);
 
-        // TODO (Orders team, Must 2): throw InvalidArgumentException when ! $order->canTransitionTo($status)
-        // TODO (Orders team, Must 2): after saving, fire OrderCancelled::dispatch($order) when $status is cancelled
+        // only the changes in Order::TRANSITIONS are allowed, e.g. shipped -> pending is refused (Must 2)
+        if (! $order->canTransitionTo($status)) {
+            throw new InvalidArgumentException("An order cannot go from {$order->status} to {$status}.");
+        }
 
         $order->update(['status' => $status]);
+
+        // Inventory restores stock and Notifications sends the email when this fires
+        if ($status === Order::CANCELLED) {
+            OrderCancelled::dispatch($order);
+        }
 
         return $order;
     }

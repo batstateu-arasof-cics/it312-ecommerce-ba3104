@@ -19,6 +19,7 @@
             <div class="ml-auto flex items-center gap-4 text-sm">
                 @auth
                     <a href="{{ route('cart.index') }}" class="hover:underline">Cart</a>
+                    <a href="{{ route('wishlist.index') }}" class="hover:underline">Wishlist</a>
                     <a href="{{ route('orders.index') }}" class="hover:underline">My Orders</a>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="hover:underline font-semibold">Admin</a>
